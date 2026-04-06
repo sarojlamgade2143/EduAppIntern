@@ -2,6 +2,10 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input"
+import{API_CONFIG} from "../config/config";
 
 function EditCourse() {
   const { id } = useParams(); // Get course ID from route
@@ -13,14 +17,45 @@ function EditCourse() {
   const [selectedProgramId, setSelectedProgramId] = useState("");
   const [selectedProgramTitle, setSelectedProgramTitle] = useState("");
   const [programs, setPrograms] = useState([]);
-
+  const [photoUrl, setphotoUrl] = useState();
+  const [isPhotoUploaded, setIsPhotoUploaded] = useState(false);
+  const[ImageUrl, setImageUrl] = useState("")
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+   const handleFileChange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const res = await axios.post(
+      `${API_CONFIG.BASE_URL}/api/photo/UploadPhoto`,
+      formData,
+      {
+        headers: { "Content-Type": "multipart/form-data" },
+      }
+    );
+
+    // Backend might return url, path, fileName, etc.
+    const uploadedUrl =
+      res.data.url || res.data.ImageUrl || res.data.path || res.data.fileName || "";
+      console.log("Saved photoUrl:", uploadedUrl);
+
+    setphotoUrl(uploadedUrl);       // Save uploaded URL
+    setIsPhotoUploaded(true);       // Mark as uploaded
+  } catch (err) {
+    console.error("Image upload failed:", err);
+    alert("Failed to upload image");
+  }
+};
 
   // Fetch course data for editing
   useEffect(() => {
     axios
-      .get(`https://localhost:7089/api/Course/GetCourseById?id=${id}`)
+      .get(`${API_CONFIG.BASE_URL}/api/Course/GetCourseById?id=${id}`)
       .then((res) => {
         setTitle(res.data.title)
         setCourseCode(res.data.courseCode)
@@ -28,6 +63,7 @@ function EditCourse() {
         setPrice(res.data.price)
         setAuthorName(res.data.authorName)
         setSelectedProgramTitle(res.data.programTitle)
+        setphotoUrl(res.data.ImageUrl)
         setLoading(false);
       })
       .catch((err) => {
@@ -38,7 +74,7 @@ function EditCourse() {
   }, [id]);
   useEffect(() => {
     axios
-      .get("https://localhost:7089/api/AcademicProgram/AllAcademicProgram")
+      .get(`${API_CONFIG.BASE_URL}/api/AcademicProgram/AllAcademicProgram`)
       .then((res) => {
         setPrograms(res.data.programs || res.data);
       })
@@ -54,11 +90,12 @@ function EditCourse() {
       Price: parseFloat(price),
       AuthorName: AuthorName,
       ProgramTitle: selectedProgramTitle,
+      ImageUrl: photoUrl,
       ProgramId: parseInt(selectedProgramId)
     };
     //console.log("Sending:", payload);
     axios
-      .post(`https://localhost:7089/api/Course/CreateUpdateCourse`,payload)
+      .post(`${API_CONFIG.BASE_URL}/api/Course/CreateUpdateCourse`, payload)
       .then(() => {
         alert("Course updated successfully");
         navigate("/courses"); // Go back to courses list
@@ -116,6 +153,24 @@ function EditCourse() {
             required
           />
         </div>
+        <Field className="flex items-center text-center gap-2">
+          <FieldLabel htmlFor="AddPhoto">
+            Choose Photo:
+          </FieldLabel>
+          {isPhotoUploaded ? <>
+            <img src={photoUrl} 
+            className="w-40 h-40 object-cover rounded-md border"/>
+
+          </> :
+            <Input
+              className="w-[230px] border-2"
+              type="file"
+              id="AddPhoto"
+              // onChange={handleFileChange}
+              onChange={handleFileChange}
+              accept="image/*"
+            />}
+        </Field>
 
         <div>
           <label htmlFor="selectProgram">Select Program</label>
@@ -142,7 +197,7 @@ function EditCourse() {
             ))}
           </select>
         </div>
-        <button type="submit">Update Course</button>
+        <Button type="submit">Update Course</Button>
       </form>
     </div>
   );

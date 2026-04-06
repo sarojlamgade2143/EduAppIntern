@@ -55,7 +55,10 @@ function Button({
       data-slot="button"
       data-variant={variant}
       data-size={size}
-      className={cn(buttonVariants({ variant, size, className }))}
+      text-color="##ECECEC"
+      className={cn(buttonVariants({ variant, size, className, textColor: "" }))}
+      
+  
       {...props} />
   );
 }

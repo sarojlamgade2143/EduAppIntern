@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_CONFIG } from "@/config/config";
 
 function EditProgram() {
   const { id } = useParams(); // Get course ID from route
@@ -16,7 +17,7 @@ function EditProgram() {
   // Fetch course data for editing
   useEffect(() => {
     axios
-      .get(`https://localhost:7089/api/AcademicProgram/GetAcademicProgramById?id=${id}`)
+      .get(`${API_CONFIG.BASE_URL}/api/AcademicProgram/GetAcademicProgramById?id=${id}`)
       .then((res) => {
         setTitle(res.data.title);
         setDescription(res.data.description);
@@ -32,7 +33,7 @@ function EditProgram() {
     e.preventDefault();
 
     axios
-      .post(`https://localhost:7089/api/AcademicProgram/CreateUpdateAcademicProgram`, {
+      .post(`${API_CONFIG.BASE_URL}/api/AcademicProgram/CreateUpdateAcademicProgram`, {
         Id: parseInt(id),
         Name: Title,
         Description: Description,

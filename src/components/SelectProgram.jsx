@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_CONFIG } from "@/config/config";
 
 function SelectProgram({ fetchTrigger }) {
     const [program, setPrograms] = useState([]);
@@ -22,7 +23,7 @@ function SelectProgram({ fetchTrigger }) {
         setError(null);
 
         axios
-            .get("https://localhost:7089/api/AcademicProgram/AllAcademicProgram")
+            .get(`${API_CONFIG.BASE_URL}/api/AcademicProgram/AllAcademicProgram`)
             .then((response) => {
                 setPrograms(response.data);
                 setLoading(false);

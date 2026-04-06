@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useParams, useNavigate } from "react-router-dom";
+import { API_CONFIG } from "@/config/config";
 
 function ViewCourseDetail({ fetchTrigger }) {
     const { id } = useParams(); // Get course ID from route
@@ -12,7 +13,7 @@ function ViewCourseDetail({ fetchTrigger }) {
 
     useEffect(() => {
     axios
-      .get(`https://localhost:7089/api/Course/GetCourseById?Id=${id}`)
+      .get(`${API_CONFIG.BASE_URL}/api/Course/GetCourseById?Id=${id}`)
       .then((res) => {
         setCourse({
           title: res.data.title,

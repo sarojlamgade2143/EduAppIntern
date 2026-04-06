@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { API_CONFIG } from "@/config/config";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./ui/table";
+import { Button } from "./ui/button";
 
 function AllPrograms({ fetchTrigger }) {
   const [program, setPrograms] = useState([]);
@@ -8,13 +11,12 @@ function AllPrograms({ fetchTrigger }) {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
-
   const fetchPrograms = () => {
     setLoading(true);
     setError(null);
 
     axios
-      .get("https://localhost:7089/api/AcademicProgram/AllAcademicProgram")
+      .get(`${API_CONFIG.BASE_URL}/api/AcademicProgram/AllAcademicProgram`)
       .then((response) => {
         setPrograms(response.data);
         setLoading(false);
@@ -39,32 +41,34 @@ function AllPrograms({ fetchTrigger }) {
       {error && <p style={{ color: "red" }}>{error}</p>}
 
       {program.length > 0 && (
-        <table border="1" cellPadding="5" cellSpacing="0">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table border="1" cellPadding="5" cellSpacing="0">
+          <TableHeader>
+            <TableRow>
+              <TableHead>ID</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead>Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {program.map((program) => (
-              <tr key={program.ProgramId || program.id}>
-
-                <td>{program.programId}</td>
-                <td>{program.title}</td>
-                <td>
-                  <button onClick={() => navigate(`/editProgram/${program.programId}`)}>Edit</button>
-                  <button onClick={() => navigate(`/DeleteProgram/${program.programId}`)} >Delete </button>
-                  <button onClick={() => navigate(`/viewProgramDetail/${program.programId}`)} >View Detail </button>
-
-                </td>
-              </tr>
+              <TableRow key={program.ProgramId || program.id}>
+                <TableCell>{program.programId}</TableCell>
+                <TableCell>{program.title}</TableCell>
+                <TableCell>
+                  <Button
+                  className="px-2 py-1 bg-blue-500 text-white rounded"
+                   onClick={() => navigate(`/editProgram/${program.programId}`)}>Edit</Button>
+                  <Button className="px-2 py-1 bg-red-500 text-white rounded" 
+                  onClick={() => navigate(`/DeleteProgram/${program.programId}`)}>Delete</Button>
+                  <Button className="px-2 py-1 bg-green-500 text-white rounded" 
+                  onClick={() => navigate(`/viewProgramDetail/${program.programId}`)}>View Detail</Button>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       )}
-      <button onClick={() => navigate(`/AddProgram/`)}>Add Program</button>
+      <Button onClick={() => navigate(`/AddProgram/`)}>Add Program</Button>
     </div>
 
   );

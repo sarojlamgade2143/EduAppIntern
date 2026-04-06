@@ -1,8 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
+import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input"
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select"
+import { API_CONFIG } from "@/config/config";
 
 function AddCourse() {
+  const [file, setFile] = useState(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -17,21 +29,65 @@ function AddCourse() {
   const [authorName, setAuthorName] = useState("");
   const [selectedProgramId, setSelectedProgramId] = useState(programId || "");
   const [programs, setPrograms] = useState([]);
+  const [isPhotoUploaded, setisPhotoUploaded] = useState(false)
+  const [photoUrl, setphotoUrl] = useState();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const handleFileChange = async (e) => {
+    const selectedFile = e.target.files[0];
+    setFile(selectedFile);
+
+    if (selectedFile) {
+      const uploadedUrl = await uploadPhoto(selectedFile);
+      console.log("Final uploaded URL:", uploadedUrl);
+    }
+  };
+
   // Load all programs for dropdown
   useEffect(() => {
     axios
-      .get("https://localhost:7089/api/AcademicProgram/AllAcademicProgram")
+      .get(`${API_CONFIG.BASE_URL}/api/AcademicProgram/AllAcademicProgram`)
       .then((res) => {
         setPrograms(res.data.programs || res.data);
       })
       .catch((err) => console.error(err));
   }, []);
 
-  const handleSubmit = (e) => {
+  const uploadPhoto = async (File1) => {
+    if (!File1) return "";
+    console.log("Uploading file:", File1.name);
+    const formData = new FormData();
+    formData.append("file", File1);
+
+    const res = await axios.post(
+      `${API_CONFIG.BASE_URL}/api/photo/UploadPhoto`,
+      formData,
+      {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      }
+    );
+    setisPhotoUploaded(true);
+    console.log("Upload response:", res.data);
+    const uploadedUrl =
+      res.data.url ||
+      res.data.photoUrl ||
+      res.data.path ||
+      res.data.fileName ||
+      "";
+
+    setisPhotoUploaded(true);
+    setphotoUrl(uploadedUrl);
+
+    console.log("Saved photoUrl:", uploadedUrl);
+
+    return uploadedUrl;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError("");
@@ -59,6 +115,7 @@ function AddCourse() {
       return;
     }
 
+
     // POST payload matches backend model
     const payload = {
       Id: 0,
@@ -67,11 +124,13 @@ function AddCourse() {
       Price: priceNumber,
       AuthorName: authorName,
       ProgramId: parseInt(selectedProgramId),
+      ImageUrl: photoUrl || "",
       ProgramTitle: programName || "" // important: send ProgramTitle
     };
 
+
     axios
-      .post("https://localhost:7089/api/Course/CreateUpdateCourse", payload)
+      .post(`${API_CONFIG.BASE_URL}/api/Course/CreateUpdateCourse`, payload)
       .then(() => {
         alert("Course added successfully");
         navigate("/courses");
@@ -83,7 +142,9 @@ function AddCourse() {
         );
       })
       .finally(() => setLoading(false));
-  };
+
+
+  }
 
   return (
     <div>
@@ -92,73 +153,101 @@ function AddCourse() {
       {error && <p style={{ color: "red" }}>{error}</p>}
 
       <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="title">Course Name</label>
-          <input
-            type="text"
-            id="title"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-          />
-        </div>
+        <Field>
+          <FieldLabel htmlFor="title" className="flex items-center text-center gap-2">Course Name:
+            <Input className="w-[230px] border-2"
+              type="text"
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
+          </FieldLabel>
+        </Field>
 
-        <div>
-          <label htmlFor="courseCode">Course Code</label>
-          <input
-            type="text"
-            id="courseCode"
-            value={courseCode}
-            onChange={(e) => setCourseCode(e.target.value)}
-          />
-        </div>
+        <Field>
+          <FieldLabel htmlFor="courseCode" className="flex items-center text-center gap-2">Course Code:
+            <Input className="w-[230px] border-2"
+              type="text"
+              id="courseCode"
+              value={courseCode}
+              onChange={(e) => setCourseCode(e.target.value)}
+            />
+          </FieldLabel>
+        </Field>
 
-        <div>
-          <label htmlFor="price">Price</label>
-          <input
-            type="number"
-            id="price"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            required
-          />
-        </div>
+        <Field>
+          <FieldLabel htmlFor="price" className="flex items-center text-center gap-2">Price:
+            <Input className="w-[230px] border-2"
+              type="number"
+              id="price"
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+              required
+            />
+          </FieldLabel>
+        </Field>
 
-        <div>
-          <label htmlFor="authorName">Author Name</label>
-          <input
-            type="text"
-            id="authorName"
-            value={authorName}
-            onChange={(e) => setAuthorName(e.target.value)}
-            required
-          />
-        </div>
+        <Field className="flex items-center text-center gap-2">
+          <FieldLabel htmlFor="authorName" >
+            AuthorName:
+            <Input className="w-[230px] border-2"
+              type="text"
+              id="authorName"
+              value={authorName}
+              onChange={(e) => setAuthorName(e.target.value)}
+              required
+            />
+          </FieldLabel>
+        </Field>
+        <Field className="flex items-center text-center gap-2">
+          <FieldLabel htmlFor="AddPhoto">
+            Choose Photo:
+          </FieldLabel>
+          {isPhotoUploaded ? <>
+            <img src={photoUrl} />
 
-        <div>
-          <label htmlFor="selectProgram">Select Program</label>
-          <select
-            id="selectProgram"
-            value={selectedProgramId}
-            onChange={(e) => {
-              const selectedIndex = e.target.selectedIndex;
-              setSelectedProgramId(e.target.value);
-              setProgramName(
-                e.target.options[selectedIndex]?.text || ""
-              ); // set ProgramTitle
-            }}
-            required
-          >
-            <option value="">-- Select Program --</option>
-            {programs.map((p) => (
-              <option key={p.programId} value={p.programId}>
-                {p.title}
-              </option>
-            ))}
-          </select>
-        </div>
+          </> :
+            <Input
+              className="w-[230px] border-2"
+              type="file"
+              id="AddPhoto"
+              onChange={handleFileChange}
+              accept="image/*"
+            />}
+        </Field>
 
-        <button type="submit">Submit</button>
+        <Field>
+          <FieldLabel className="flex items-center gap-2 w-[190px]">
+            Select Program
+            <Select
+              value={selectedProgramId}
+              onValueChange={(value) => {
+                setSelectedProgramId(value);
+
+                const selectedProgram = programs.find(
+                  (p) => p.programId.toString() === value
+                );
+
+                setProgramName(selectedProgram?.title || "");
+              }}
+            >
+              <SelectTrigger className=" border-2">
+                <SelectValue placeholder="-- Select Program --" />
+              </SelectTrigger>
+
+              <SelectContent>
+                {programs.map((p) => (
+                  <SelectItem key={p.programId} value={p.programId.toString()}>
+                    {p.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </FieldLabel>
+        </Field>
+
+        <Button type="submit">Submit</Button>
       </form>
     </div>
   );

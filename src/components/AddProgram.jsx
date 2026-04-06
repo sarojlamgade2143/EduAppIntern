@@ -2,6 +2,10 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { API_CONFIG } from "@/config/config";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 function AddProgram() {
     const navigate = useNavigate();
@@ -28,7 +32,7 @@ function AddProgram() {
         setError("");
 
         axios
-            .post("https://localhost:7089/api/AcademicProgram/CreateUpdateAcademicProgram", {
+            .post(`${API_CONFIG.BASE_URL}/api/AcademicProgram/CreateUpdateAcademicProgram`, {
                 Name: program.title,
                 Description: program.Description,
             })
@@ -48,10 +52,10 @@ function AddProgram() {
             <h2>Add Program</h2>
             {loading && <p>Loading...</p>}
             {error && <p style={{ color: "red" }}>{error}</p>}
-            <form onSubmit={handleSubmit}>
+            <Field onSubmit={handleSubmit}>
                 <div>
-                    <label htmlFor="title">Course Name</label>
-                    <input
+                    <FieldLabel htmlFor="title">Course Name</FieldLabel>
+                    <Input
                         type="text"
                         name="title"
                         id="title"
@@ -61,9 +65,9 @@ function AddProgram() {
                     />
                 </div>
                 <div>
-                    <label htmlFor="Description">Description</label>
-                    <textarea
-                    rows={3}
+                    <FieldLabel htmlFor="Description">Description</FieldLabel>
+                    <Textarea
+                        rows={3}
                         type="text"
                         name="Description"
                         id="Description"
@@ -72,8 +76,8 @@ function AddProgram() {
                         required
                     />
                 </div>
-                <button type="submit">Add Program</button>
-            </form>
+                <Button type="submit">Add Program</Button>
+            </Field>
         </div>
     );
 }

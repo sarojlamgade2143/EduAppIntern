@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useParams, useNavigate } from "react-router-dom";
+import { API_CONFIG } from "@/config/config";
+import { Button } from "@/components/ui/button";
 
 function ViewProgramDetail({ fetchTrigger }) {
     const { id } = useParams(); // Get course ID from route
@@ -12,7 +14,7 @@ function ViewProgramDetail({ fetchTrigger }) {
 
     useEffect(() => {
     axios
-      .get(`https://localhost:7089/api/AcademicProgram/GetAcademicProgramById?id=${id}`)
+      .get(`${API_CONFIG.BASE_URL}/api/AcademicProgram/GetAcademicProgramById?id=${id}`)
       .then((res) => {
         setProgram({
           title: res.data.title,
@@ -34,8 +36,10 @@ function ViewProgramDetail({ fetchTrigger }) {
       <p><strong>program Title:</strong> {program.title}</p>
       <p><strong>program Description:</strong> {program.description}</p>
 
-      <button onClick={() => navigate("/programs")}>Back to program</button>
-      <button onClick={() => navigate("/addProgram")}>Add program</button>
+      <Button  className="px-2 py-1 bg-blue-500 text-white rounded"
+       onClick={() => navigate("/programs")}>Back to program</Button>
+      <Button  className="px-2 py-1 bg-blue-500 text-white rounded"
+       onClick={() => navigate("/addProgram")}>Add program</Button>
     </div>
 
     );
